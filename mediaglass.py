@@ -102,7 +102,12 @@ class DownloadWorker(QThread):
             height = info.get("height")
             abr = info.get("abr")
             if height:
-                qual_str = f"{height}p"
+                if height >= 2160:
+                    qual_str = "4K (2160p)"
+                elif height >= 1440:
+                    qual_str = "2K (1440p)"
+                else:
+                    qual_str = f"{height}p"
             elif abr:
                 qual_str = f"{int(abr)} кбит/с"
             else:
@@ -154,10 +159,7 @@ class DownloadWorker(QThread):
         if self.quality_key == "audio":
             fmt = "bestaudio/best"
         elif self.quality_key == "best":
-            fmt = (
-                "bestvideo[ext=mp4]+bestaudio[ext=m4a]/"
-                "bestvideo+bestaudio/best"
-            ) if has_ffmpeg else "b/best"
+            fmt = "bestvideo[vcodec^=vp9]+bestaudio/bestvideo+bestaudio/best" if has_ffmpeg else "b/best"
         elif self.quality_key == "1080":
             fmt = (
                 "bestvideo[height<=1080][ext=mp4]+bestaudio[ext=m4a]/"
@@ -234,7 +236,7 @@ class DownloadWorker(QThread):
         except Exception as e:
             clean_err = re.sub(r"\x1b\[[0-9;]*m", "", str(e))
             lines = clean_err.splitlines()
-            first_line = lines if lines else "Ошибка загрузки"
+            first_line = lines[0] if lines else "Ошибка загрузки"
             err_msg = first_line[:65] + ("..." if len(first_line) > 65 else "")
             self.finished_signal.emit(False, err_msg)
 DARK_THEME = """
